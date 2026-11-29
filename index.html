@@ -143,6 +143,15 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 .rk.on{opacity:1}
 .rk b{display:block;font-family:var(--hand);color:var(--red);font-size:clamp(22px,6.2vw,28px);line-height:1.2}
 .rk span{display:block;font-size:13px;font-weight:600;margin-top:4px}
+/* 広告を出す時だけ（横丁が html に tm-adlift を付ける）: 答案を詰めて、切れないまま広告の場所をあける */
+html.tm-adlift #vResult{gap:6px}
+html.tm-adlift .sheet{padding:8px 14px}
+html.tm-adlift .rows{margin-top:2px}
+html.tm-adlift .r{min-height:28px;padding:0 4px}
+html.tm-adlift .r .v{font-size:24px}
+html.tm-adlift .rank{margin-top:4px;min-height:56px;gap:10px}
+html.tm-adlift .hanko{width:54px;height:54px;font-size:28px;border-width:3px}
+html.tm-adlift .rk b{font-size:20px}
 .rBtns{width:min(420px,100%);display:flex;flex-direction:column;gap:8px;opacity:0;transition:opacity .3s;pointer-events:none}
 .rBtns.on{opacity:1;pointer-events:auto}
 .rRow{display:flex;gap:8px}
