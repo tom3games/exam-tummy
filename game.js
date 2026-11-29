@@ -22,7 +22,7 @@ function applyLang() {
   document.documentElement.lang = LANG
   for (const el of document.querySelectorAll('[data-t]')) { const v = T()[el.dataset.t]; if (typeof v === 'string') el.textContent = v }
   for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = T()[el.dataset.h]
-  $('langTxt').textContent = LANG === 'ja' ? 'EN' : 'JP'; $('bTitle').setAttribute('aria-label', LANG === 'en' ? 'Title' : 'タイトルへ')
+  $('langTxt').textContent = LANG === 'ja' ? 'EN' : 'JP'; $('bTitle').setAttribute('aria-label', LANG === 'en' ? 'Title' : 'タイトルへ'); $('bX').setAttribute('aria-label', LANG === 'en' ? 'Post on X' : 'Xでポスト')
   if (S.mode === 'play' || S.mode === 'intro' || S.mode === 'end') $('aSub').textContent = T().subjects[S.subject]
   drawBoard(); refreshButtons()
 }
