@@ -149,6 +149,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 .rRow>button{flex:1;min-width:0;min-height:46px;border-radius:3px;font-size:15px;font-weight:800;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
 #bAgain{min-height:54px!important;background:#1e1c19;color:var(--paper);border:0;box-shadow:0 4px 0 #000;font-size:18px;letter-spacing:.1em}
 .tlink{align-self:center;min-height:40px;padding:0 16px;border:0;background:none;color:var(--paper);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.homeBtn{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(10px,calc(env(safe-area-inset-top) + 4px));z-index:3;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:3px}
 .ghost{background:rgba(30,40,35,.7);color:var(--paper);border:1px solid rgba(246,241,227,.55)}
 #bX{background:#000;color:#fff;border:0}
 #bX svg{width:16px;height:16px;fill:currentColor}
@@ -219,6 +220,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 </main>
 
 <main id="vResult" class="view" hidden>
+  <button class="ghost homeBtn" id="bTitle" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
   <div class="sheet" id="sheet">
     <div class="hd"><b data-t="resHd"></b><span id="rSub"></span></div>
     <div class="rows">
@@ -231,8 +233,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
   </div>
   <div class="rBtns" id="rBtns">
     <div class="rRow"><button id="bAgain" type="button" data-t="again"></button></div>
-    <div class="rRow"><button class="ghost" id="bSave" type="button" data-t="save"></button><button id="bX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-t="xPost"></span></button></div>
-    <button class="tlink" id="bTitle" type="button" data-t="toTitle"></button>
+    <div class="rRow"><button id="bX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-t="xPost"></span></button></div>
   </div>
 </main>
 
@@ -263,7 +264,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 <script src="tm.js?v=3" data-game="exam-tummy"></script>
 <script src="sfx.js?v=3"></script>
 <script src="data.js?v=2"></script>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 <script src="support.js?v=8" data-ja="パン" data-en="bread"></script>
 </body>
 </html>

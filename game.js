@@ -22,7 +22,7 @@ function applyLang() {
   document.documentElement.lang = LANG
   for (const el of document.querySelectorAll('[data-t]')) { const v = T()[el.dataset.t]; if (typeof v === 'string') el.textContent = v }
   for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = T()[el.dataset.h]
-  $('langTxt').textContent = LANG === 'ja' ? 'EN' : 'JP'
+  $('langTxt').textContent = LANG === 'ja' ? 'EN' : 'JP'; $('bTitle').setAttribute('aria-label', LANG === 'en' ? 'Title' : 'タイトルへ')
   if (S.mode === 'play' || S.mode === 'intro' || S.mode === 'end') $('aSub').textContent = T().subjects[S.subject]
   drawBoard(); refreshButtons()
 }
@@ -866,14 +866,6 @@ function resultCanvas() {
   x.fillStyle = '#7a6f5c'; x.font = `600 26px ${M}`; x.fillText('tom3games.github.io/exam-tummy', 150, 1215)
   return c
 }
-async function saveImage() {
-  if (window.TM) TM.share('save')
-  const c = resultCanvas()
-  const blob = await new Promise(r => c.toBlob(r, 'image/png'))
-  const file = new File([blob], 'exam-tummy.png', { type: 'image/png' })
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return } } catch (e) { if (e && e.name === 'AbortError') return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'exam-tummy.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000)
-}
 function xUrl() {
   const t = T(), r = { ...RES, rank: RES.blank ? t.blank : t.rankName[RES.rank] }
   return `https://x.com/intent/post?text=${encodeURIComponent(t.xText(r))}&url=${encodeURIComponent(D.URL)}`
@@ -885,7 +877,6 @@ $('bHow').onclick = () => { Snd.init(); show('vHow') }
 $('bHowBack').onclick = () => show('vTitle')
 $('bAgain').onclick = () => startGame()
 $('bTitle').onclick = () => toTitle()
-$('bSave').onclick = () => saveImage()
 $('bX').onclick = () => { if (window.TM) TM.share('x'); window.open(xUrl(), '_blank', 'noopener') }
 $('bLang').onclick = () => { LANG = LANG === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('et_lang', LANG) } catch (e) {} applyLang(); if (S.mode === 'result' && RES) { const keep = [...document.querySelectorAll('#vResult .on')].length; S.mode = 'end'; showResult(); if (keep) revealAll() } }
 $('bMute').onclick = () => { muted = !muted; Snd.init(); Snd.setMute(muted); try { localStorage.setItem('et_mute', muted ? '1' : '0') } catch (e) {} setMuteUI() }
