@@ -288,7 +288,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 <script src="lmenu.js?v=1"></script>
 <script type="module" src="game.js?v=6"></script>
 <script src="support.js?v=9" data-ja="パン" data-en="bread" data-ko="빵"></script>
-<script>(function(){var a=document.getElementById('bAgain'),x=document.getElementById('bX');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
-<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bAgain'),x=document.getElementById('bX');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8&&x.style.width!==h+'px')x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(f)}).observe(a);f()})()</script>
+<script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8&&x.style.width!==h+'px'){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(f)}).observe(a);f()})()</script>
 </body>
 </html>
