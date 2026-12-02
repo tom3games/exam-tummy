@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='4' width='44' height='56' fill='%23f6f1e3' stroke='%23333' stroke-width='3'/%3E%3Ccircle cx='32' cy='36' r='14' fill='none' stroke='%23d0281e' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yomogi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Yomogi&family=Nanum+Myeongjo:wght@700;800&family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,6 +29,8 @@
   --c1:#f2c230;--c2:#f08a24;--c3:#e0352a;--mincho:'Shippori Mincho B1','Hiragino Mincho ProN','Yu Mincho',serif;--hand:'Yomogi','Hiragino Maru Gothic ProN',sans-serif;
 }
 html{background:var(--board);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root:lang(ko){--mincho:'Nanum Myeongjo','AppleMyungjo','Batang',serif;--hand:'Gaegu','Nanum Pen Script','Apple SD Gothic Neo',sans-serif}
+:lang(ko) body{word-break:keep-all;line-break:auto}
 html,body{height:100%;color:var(--ink);font-family:var(--mincho);-webkit-tap-highlight-color:transparent;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 body{overflow:hidden;background:var(--board);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,canvas{touch-action:manipulation}
@@ -197,7 +199,7 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 </div>
 
 <div id="corner">
-  <button id="bLang" type="button" aria-label="Language"><span id="langTxt">EN</span></button>
+  <button id="bLang" type="button" aria-label="Language">JA</button>
   <button id="bMute" type="button" aria-label="Sound">
     <svg id="icOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
     <svg id="icOff" viewBox="0 0 24 24" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -281,9 +283,11 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3);co
 </script>
 <script src="tm.js?v=3" data-game="exam-tummy"></script>
 <script src="sfx.js?v=3"></script>
-<script src="data.js?v=2"></script>
-<script type="module" src="game.js?v=5"></script>
-<script src="support.js?v=8" data-ja="パン" data-en="bread"></script>
+<script src="data.js?v=3"></script>
+<script src="ko.js?v=1"></script>
+<script src="lmenu.js?v=1"></script>
+<script type="module" src="game.js?v=6"></script>
+<script src="support.js?v=9" data-ja="パン" data-en="bread" data-ko="빵"></script>
 <script>(function(){var a=document.getElementById('bAgain'),x=document.getElementById('bX');if(!a||!x)return;function f(){var h=a.offsetHeight;if(h>8)x.style.width=h+'px'}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 <script>(function(){var a=document.getElementById('bStart'),x=document.getElementById('bHow');if(!a||!x)return;function f(){var h=Math.min(Math.max(a.offsetHeight,44),60);if(a.offsetHeight>8){x.style.width=h+'px';x.style.height=h+'px'}}if(window.ResizeObserver)new ResizeObserver(f).observe(a);f()})()</script>
 </body>

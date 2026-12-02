@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 const ROOT = import.meta.dirname
 mkdirSync(ROOT + '/shots', { recursive: true })
-const PORT = 5871
+const PORT = +process.env.VPORT || 5871
 const server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } })
 await new Promise(r => setTimeout(r, 400))
 const URL0 = `http://localhost:${PORT}/`
@@ -240,13 +240,14 @@ await t('結果画像が描ける（1080x1350・中身がある）', async () =>
   expect(r.w === 1080 && r.h === 1350 && r.red > 200, r); return r
 })
 await t('画像を保存を押すとダウンロード（またはシェア）', async () => {
+  if (!(await p.$('#bSave'))) return '保存ボタンは 11-30 に外した'
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#bSave')])
   expect(dl && /exam-tummy\.png/.test(dl.suggestedFilename()), dl && dl.suggestedFilename())
 })
 await t('計測: 開始で TM.start、結果で TM.end、シェアで TM.share', async () => {
   await p.click('#bX')
   const r = await p.evaluate(() => window.__tmLog.map(x => x.name))
-  expect(r.includes('game_start') && r.includes('game_end') && r.filter(x => x === 'share').length >= 2, r); return r.slice(-4)
+  expect(r.includes('game_start') && r.includes('game_end') && r.filter(x => x === 'share').length >= 1, r); return r.slice(-4)
 })
 await t('もう一回で試験が始まり直す', async () => {
   await p.click('#bAgain')
@@ -266,36 +267,63 @@ await t('ミュートを押すとアイコンが切り替わる', async () => {
   expect(a[0] && !a[1] && a[2] === '1' && !b[0] && b[1], { a, b })
 })
 await t('英語に切り替えられる（遊び方・ボタン・結果）', async () => {
-  await p.evaluate(() => { ET.dbg.pause(true) })
-  await p.click('#bLang')
+  await p.evaluate(() => { ET.dbg.pause(true); document.getElementById('bTitle').click() })   // 言語ボタンは遊び中は隠すのでタイトルへ戻ってから
+  await p.click('#bLang'); await p.click('#langMenu [data-l="en"]')
   const r = await p.evaluate(() => ({ lang: document.documentElement.lang, start: document.getElementById('bStart').textContent, cough: document.querySelector('#b_cough .nm').textContent, how: document.querySelector('[data-h=h2]').textContent }))
-  await p.click('#bLang')
+  await p.click('#bLang'); await p.click('#langMenu [data-l="ja"]')
   expect(r.lang === 'en' && r.start === 'Begin' && r.cough === 'Cough' && /Yellow/.test(r.how), r); return r
 })
 await t('最後まで: エラーなし', async () => { expect(p.errs.length === 0, p.errs.join('|')) })
 await p.close()
 
 // ---- スマホ縦3サイズ × 全画面（タイトル・遊び方・遊び中・チュートリアル・結果）、英語も
-for (const [w, h, name] of SIZES) for (const loc of ['ja-JP', 'en-US']) {
+let kt = ''
+for (const [w, h, name] of SIZES) for (const loc of ['ja-JP', 'en-US', 'ko-KR']) {
   const q = await open(browser, { viewport: { width: w, height: h }, locale: loc, deviceScaleFactor: 1 })
+  const grab = async () => { if (loc === 'ko-KR') kt += '\n' + await q.evaluate(() => [...document.querySelectorAll('main:not([hidden]), #fx, #corner, #hint')].map(e => e.innerText).join('\n')) }
   const views = {}
-  views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-title.png` })
-  await q.click('#bHow'); views.how = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-how.png` }); await q.click('#bHowBack')
+  views.title = await fit(q); await grab(); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-title.png` })
+  await q.click('#bHow'); views.how = await fit(q); await grab(); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-how.png` }); await q.click('#bHowBack')
   await q.evaluate(() => ET.dbg.pause(true)); await q.click('#bStart')
   await q.evaluate(() => { const S = ET.S; S.introT = 99; ET.dbg.tick(1); for (let i = 0; i < 60 * 60 && S.speed !== 0; i++) ET.dbg.tick(1); ET.dbg.snapCam(); ET.dbg.render() })
   await q.waitForTimeout(150)
-  views.tut = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-tut.png` })
+  views.tut = await fit(q); await grab(); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-tut.png` })
   const hintIn = await q.evaluate(() => { const h = document.getElementById('hint').getBoundingClientRect(), f = document.getElementById('finger').getBoundingClientRect(); return h.left >= 0 && h.right <= innerWidth && !document.getElementById('hint').hidden && f.width > 0 && f.bottom <= innerHeight })
   await q.evaluate(() => { ET.press('cough'); ET.dbg.tick(60 * 20); for (let i = 0; i < 12; i++) ET.write(); ET.dbg.render() })
-  views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-play.png` })
+  views.play = await fit(q); await grab(); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-play.png` })
   await q.evaluate(() => { ET.dbg.finish(); ET.dbg.result() }); await q.waitForTimeout(300)
-  views.result = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-result.png` })
+  views.result = await fit(q); await grab(); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-${loc}-result.png` })
   for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${loc} ${v}`, async () => { expect(!r.over.length, r) })
   await t(`${name} ${loc}: チュートリアルの案内が画面内`, async () => { expect(hintIn, hintIn) })
   await t(`${name} ${loc}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   if (loc === 'en-US') await t(`${name}: 英語の端末では英語（タイトルに日本語が残らない）`, async () => { await q.click('#bTitle'); const r = await q.evaluate(() => ({ lang: document.documentElement.lang, ja: /[ぁ-んァ-ヶ一-龠]/.test(document.getElementById('vTitle').innerText.replace('ぐぅ', '')) })); expect(r.lang === 'en' && !r.ja, r) })
   await q.context().close()
 }
+const KANA = /[ぁ-んァ-ヶ一-龠「」（）]/
+await t('韓国語の通し: タイトル・遊び方・遊ぶ画面・結果・支援リンクにかな・漢字・「」が残らない', async () => {
+  // 3D の中の紙（受験票など）は絵なので日本語のまま。画面の文字だけ見る
+  const t0 = kt
+  expect(kt.length > 200 && /[가-힣]/.test(kt) && /개발자/.test(kt), kt.slice(0, 200)); const m = t0.match(new RegExp(KANA.source, 'g')); expect(!m, '残り: ' + [...new Set(m)].join('')); return kt.length
+})
+await t('データの韓国語に抜けなし（鍵・配列・ランク・かな漢字）', async () => {
+  const c = await browser.newContext({ locale: 'ja-JP' }); const pg = await c.newPage(); await pg.goto(URL0 + '?lang=ko'); await pg.waitForFunction(() => window.__etReady)
+  const q = await pg.evaluate(() => { const D = ET_DATA, bad = [], cmp = (a, b, path) => { if (typeof a === 'string') { if (typeof b !== 'string' || !b) bad.push(path) } else if (typeof a === 'function') { if (typeof b !== 'function') bad.push(path) } else if (Array.isArray(a)) { if (!Array.isArray(b) || a.length !== b.length) bad.push(path + '[len]'); else a.forEach((x, i) => cmp(x, b[i], path + '.' + i)) } else if (a && typeof a === 'object') { for (const k in a) cmp(a[k], b && b[k], path + '.' + k) } }
+    for (const k in D.T.ja) cmp(D.T.ja[k], D.T.ko[k], 'T.' + k)
+    const ko = D.T.ko, all = JSON.stringify(Object.fromEntries(Object.entries(ko).filter(([k]) => k !== 'xText'))) + ko.xText({ rumble: 1, safe: 2, bust: 3, rank: 'x' })
+    return { bad, kana: (all.match(/[ぁ-んァ-ヶ一-龠「」]/g) || []).join('') } })
+  await c.close(); expect(!q.bad.length && !q.kana, JSON.stringify(q)); return q
+})
+await t('韓国語: ?lang=ko と韓国語の端末は韓国語で開く・言語ボタンで3つから選べる・外を押すと閉じる', async () => {
+  const c1 = await browser.newContext({ locale: 'ko-KR' }); await muteContext(c1); const a = await c1.newPage(); await a.goto(URL0); await a.waitForFunction(() => window.__etReady)
+  const k1 = await a.evaluate(() => [document.documentElement.lang, document.querySelector('#bStart').textContent, document.querySelector('#bLang').textContent]); await c1.close()
+  const c2 = await browser.newContext({ locale: 'ja-JP' }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForFunction(() => window.__etReady)
+  const k2 = await b.evaluate(() => document.documentElement.lang)
+  const seq = []; for (const l of ['ja', 'en', 'ko']) { await b.click('#bLang'); const open = await b.evaluate(() => !document.querySelector('#langMenu').hidden); await b.click(`#langMenu [data-l="${l}"]`); seq.push(open ? await b.evaluate(() => document.documentElement.lang) : 'noopen') }
+  await b.click('#bLang'); await b.click('#bHow'); const closed = await b.evaluate(() => [document.querySelector('#langMenu').hidden, !document.querySelector('#vTitle').hidden]); if (!closed[0] || !closed[1]) seq.push('outside-tap:' + closed)
+  await b.click('#bLang'); await b.waitForTimeout(100); await b.screenshot({ path: ROOT + '/shots/v-langmenu.png' })
+  await c2.close()
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && /한국/.test(k1[2]) && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
+})
 await browser.close()
 
 // ---- WebKit（iPhone 相当）でタッチの通し
@@ -320,6 +348,17 @@ await t('WebKit: 3Dが描けている', async () => { await wp.waitForTimeout(30
 await t('WebKit: 結果まで通る', async () => { await wp.evaluate(() => { ET.dbg.pause(true); ET.dbg.finish(); ET.dbg.result() }); await wp.waitForTimeout(300); await wp.screenshot({ path: `${ROOT}/shots/wk-result.png` }); const r = await fit(wp); expect(!r.over.length, r) })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
 await awayNavTest(wp)
+{ const kp = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'ko-KR', viewport: { width: 390, height: 844 } })
+  await t('WebKit 韓国語: 一周してかな・漢字が残らない', async () => {
+    let txt = ''; const grab = async () => { txt += '\n' + await kp.evaluate(() => [...document.querySelectorAll('main:not([hidden]), #fx, #corner, #hint')].map(e => e.innerText).join('\n')) }
+    await grab(); await kp.tap('#bHow'); await grab(); await kp.tap('#bHowBack')
+    await kp.evaluate(() => ET.dbg.pause(true)); await kp.tap('#bStart')
+    await kp.evaluate(() => { const S = ET.S; S.introT = 99; ET.dbg.tick(1); for (let i = 0; i < 60 * 60 && S.speed !== 0; i++) ET.dbg.tick(1); ET.dbg.snapCam(); ET.dbg.render() }); await kp.waitForTimeout(150); await grab(); await kp.screenshot({ path: `${ROOT}/shots/webkit-ko-tut.png` })
+    await kp.evaluate(() => { ET.press('cough'); ET.dbg.tick(60 * 20); for (let i = 0; i < 12; i++) ET.write(); ET.dbg.render() }); await grab(); await kp.screenshot({ path: `${ROOT}/shots/webkit-ko-play.png` })
+    await kp.evaluate(() => { ET.dbg.finish(); ET.dbg.result() }); await kp.waitForTimeout(400); await grab(); await kp.screenshot({ path: `${ROOT}/shots/webkit-ko-result.png` })
+    const m = txt.match(new RegExp(KANA.source, 'g')); expect(!m && /[가-힣]/.test(txt), '残り: ' + (m || []).join('') + txt.slice(0, 80)); return txt.length
+  })
+  await t('WebKit 韓国語: エラーなし', async () => { expect(kp.errs.length === 0, kp.errs.join('|')) }) }
 await wb.close()
 server.kill()
 console.log(results.join('\n'))

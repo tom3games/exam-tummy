@@ -15,14 +15,21 @@ const GLOW = [null, 0xf2c230, 0xf08a24, 0xe0352a]
 const CSSG = [null, '#f2c230', '#f08a24', '#e0352a']
 
 // ---------- 言語
+const LANGS = ['ja', 'en', 'ko']
 let LANG = 'ja'
-try { LANG = localStorage.getItem('et_lang') || ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en') } catch (e) { LANG = (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en' }
+{ const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); let sv = null; try { sv = localStorage.getItem('et_lang') } catch (e) {}
+  LANG = LANGS.includes(q) ? q : LANGS.includes(sv) ? sv : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase()) }
+const L3 = (ja, en, ko) => ({ ja, en, ko })[LANG]
+let LM
 const T = () => D.T[LANG]
 function applyLang() {
   document.documentElement.lang = LANG
   for (const el of document.querySelectorAll('[data-t]')) { const v = T()[el.dataset.t]; if (typeof v === 'string') el.textContent = v }
   for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = T()[el.dataset.h]
-  $('langTxt').textContent = LANG === 'ja' ? 'EN' : 'JP'; $('bTitle').setAttribute('aria-label', LANG === 'en' ? 'Title' : 'タイトルへ'); $('bX').setAttribute('aria-label', LANG === 'en' ? 'Post on X' : 'Xでポスト'); $('bHow').setAttribute('aria-label', LANG === 'en' ? 'How to play' : '遊び方')
+  { const cr = document.querySelector('.credit'); if (cr) { if (cr.dataset.ja === undefined) cr.dataset.ja = cr.innerHTML; cr.innerHTML = LANG === 'ko' ? 'Sounds: Thirunavukkarasye-Raveendran (CC BY 3.0), Smith J et al. (CC BY 2.0), Kenney, LFA 외 CC0 / Public domain. Characters: Kenney (CC0). 목록은 <a href="CREDITS.md" target="_blank" rel="noopener">CREDITS</a><br><a class="pv" href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 / Privacy</a>' : cr.dataset.ja } }
+  const rm = document.querySelector('.redmark'); if (rm) rm.textContent = LANG === 'ko' ? '꼬르륵' : 'ぐぅ'
+  LM.refresh(); $('bTitle').setAttribute('aria-label', L3('タイトルへ', 'Title', '타이틀로')); $('bX').setAttribute('aria-label', L3('Xでポスト', 'Post on X', 'X에 올리기')); $('bHow').setAttribute('aria-label', L3('遊び方', 'How to play', '게임 방법'))
+  if (LANG === 'ko') Promise.all([document.fonts.load('800 30px "Nanum Myeongjo"', '가'), document.fonts.load('700 30px "Gaegu"', '가')]).then(() => { if (LANG === 'ko') drawBoard() }).catch(() => {})
   if (S.mode === 'play' || S.mode === 'intro' || S.mode === 'end') $('aSub').textContent = T().subjects[S.subject]
   drawBoard(); refreshButtons()
 }
@@ -763,7 +770,7 @@ function soundOn() { Snd.init(); Snd.loop('amb', 'snd/amb.mp3', 0.18) }
 
 // ---------- 画面
 const VIEWS = ['vTitle', 'vHow', 'vPlay', 'vResult']
-function show(id) { for (const v of VIEWS) $(v).hidden = v !== id }
+function show(id) { for (const v of VIEWS) $(v).hidden = v !== id; { const lb = $('bLang'); lb.hidden = id === 'vPlay'; if (lb.hidden && LM) LM.open(false) } }   // 言語ボタンは遊び中は隠す（答案の札と重なるため）
 function toTitle() { S.mode = 'title'; show('vTitle'); for (const f of FLOATS.splice(0)) f.el.remove(); $('bigMsg').hidden = true; tutHint(0); resetPeople() }
 function resetPeople() { onPicked(); fx.maskT = 0; fx.breakT = 0; fx.pickT = 0; fx.sitT = 0; fx.suspT = 0; S._said1 = S._said2 = 0; if (PEOPLE.proctor) PEOPLE.proctor.g.position.set(0.2, 0, -4.1) }
 function startGame(seed) {
@@ -801,7 +808,7 @@ function updateHud() {
   const n = S.ans, cells = $('aGrid').children
   for (let i = 0; i < cells.length; i++) { const c = cells[i], cls = i < n ? 'on' : ''; if (c.className !== cls) c.className = cls }
   const num = `${n}/${D.QN}`; if ($('aNum').textContent !== num) $('aNum').textContent = num
-  const q = (LANG === 'ja' ? '問' : 'Q') + Math.min(D.QN, n + 1); if ($('aQ').textContent !== q) $('aQ').textContent = q
+  const q = L3('問', 'Q', '') + Math.min(D.QN, n + 1) + L3('', '', '번'); if ($('aQ').textContent !== q) $('aQ').textContent = q
   const st = $('aStrokes').children
   for (let i = 0; i < st.length; i++) { const on = i < S.strokes || (S.t < S.readUntil && S.strokes === 0 && n > 0); if (st[i].classList.contains('on') !== on) st[i].classList.toggle('on', on) }
   const mins = Math.floor((S.mode === 'play' ? S.t / D.DUR : S.mode === 'end' ? 1 : 0) * 60), tm = `10:${String(mins).padStart(2, '0')}`.replace('10:60', '11:00')
@@ -829,7 +836,7 @@ function showResult() {
   const nm = RES.blank ? t.blank : t.rankName[RES.rank]
   $('rName').textContent = nm
   $('rCmt').textContent = S.teacherBig ? t.teacherRare : (RES.blank ? t.blankCmt : t.rankCmt[RES.rank])
-  $('rHanko').textContent = RES.blank ? (LANG === 'ja' ? '白' : '0') : RES.rank
+  $('rHanko').textContent = RES.blank ? L3('白', '0', '백') : RES.rank
   for (const id of ['r1', 'r2', 'r3', 'r4']) $(id).classList.remove('on')
   $('rHanko').classList.remove('on'); $('rRank').classList.remove('on'); $('rBtns').classList.remove('on')
   show('vResult')
@@ -859,7 +866,7 @@ function resultCanvas() {
     x.fillStyle = '#d0281e'; x.font = `86px ${H}`; x.fillText(v, 520, y + 14)
   })
   x.save(); x.translate(270, 1000); x.rotate(-0.25); x.strokeStyle = '#d0281e'; x.lineWidth = 10; x.beginPath(); x.arc(0, 0, 105, 0, 7); x.stroke()
-  x.fillStyle = '#d0281e'; x.font = `800 120px ${M}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(RES.blank ? (LANG === 'ja' ? '白' : '0') : RES.rank, 0, 6); x.restore()
+  x.fillStyle = '#d0281e'; x.font = `800 120px ${M}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(RES.blank ? L3('白', '0', '백') : RES.rank, 0, 6); x.restore()
   x.fillStyle = '#d0281e'; x.font = `64px ${H}`; x.textAlign = 'left'
   const nm = RES.blank ? t.blank : t.rankName[RES.rank]; x.fillText(nm, 420, 990, 520)
   x.fillStyle = '#24211d'; x.font = `600 34px ${M}`; x.fillText(S.teacherBig ? t.teacherRare : (RES.blank ? t.blankCmt : t.rankCmt[RES.rank]), 420, 1060, 520)
@@ -878,7 +885,7 @@ $('bHowBack').onclick = () => show('vTitle')
 $('bAgain').onclick = () => startGame()
 $('bTitle').onclick = () => toTitle()
 $('bX').onclick = () => { if (window.TM) TM.share('x'); window.open(xUrl(), '_blank', 'noopener') }
-$('bLang').onclick = () => { LANG = LANG === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('et_lang', LANG) } catch (e) {} applyLang(); if (S.mode === 'result' && RES) { const keep = [...document.querySelectorAll('#vResult .on')].length; S.mode = 'end'; showResult(); if (keep) revealAll() } }
+LM = LangMenu($('bLang'), { langs: LANGS, get: () => LANG, set: l => { LANG = l; try { localStorage.setItem('et_lang', LANG) } catch (e) {} applyLang(); if (S.mode === 'result' && RES) { const keep = [...document.querySelectorAll('#vResult .on')].length; S.mode = 'end'; showResult(); if (keep) revealAll() } } })
 $('bMute').onclick = () => { muted = !muted; Snd.init(); Snd.setMute(muted); try { localStorage.setItem('et_mute', muted ? '1' : '0') } catch (e) {} setMuteUI() }
 for (const k of KINDS) $('b_' + k).addEventListener('pointerdown', e => { e.preventDefault(); press(k) })
 $('sheetBtn').addEventListener('pointerdown', e => { e.preventDefault(); if (write()) { const b = $('sheetBtn'); b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap') } })
